@@ -13,11 +13,10 @@ on:
         required: false
         default: 'manual test'
 jobs:
-  build:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
       - name: Use Node 24
         uses: actions/setup-node@v7
         with:
@@ -25,15 +24,32 @@ jobs:
           cache: 'npm'
 
       - run: npm ci
-
-      - run: npm run build
-
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+  
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+      - run: npm ci
       - run: npm run test
 
-      - run: npm run format:check
-
-      - run: npm run lint
-
-      - run: npm run typecheck
-
+  build:
+    needs: [quality,test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
       - run: echo "Reason ${{inputs.reason}}"
