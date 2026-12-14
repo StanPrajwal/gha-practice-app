@@ -2,6 +2,16 @@ name: Sample Node App
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Why are you running this?'
+        required: false
+        default: 'manual test'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,3 +35,5 @@ jobs:
       - run: npm run lint
 
       - run: npm run typecheck
+
+      - run: echo "Reason {{inputs.reason}}"
